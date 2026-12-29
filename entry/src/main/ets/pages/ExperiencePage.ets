@@ -24,8 +24,12 @@ class ExperienceBridge {
       let bytes = this.bytes(data);
       let uris = await new picker.DocumentViewPicker(this.ctx).save({ newFileNames: ['黄河明信片.png'] });
       if (uris.length === 0) { return; }
-      let f = fs.openSync(uris[0], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
-      try { fs.writeSync(f.fd, bytes.buffer); } finally { fs.closeSync(f); }
+      const f: fs.File = await fs.open(uris[0], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      try {
+        await fs.write(f.fd, bytes.buffer);
+      } finally {
+        await fs.close(f);
+      }
       promptAction.showToast({ message: '明信片已保存' });
     } catch (err) { promptAction.showToast({ message: '保存失败，请重试' }); }
   }
